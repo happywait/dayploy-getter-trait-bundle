@@ -4,6 +4,7 @@ namespace Tbn\GetterTraitBundle\Generator;
 
 use ReflectionClass;
 use Symfony\Component\TypeInfo\Type\CollectionType;
+use Tbn\GetterTraitBundle\Attributes\GetSetIgnore;
 
 class ArrayConstructorGenerator
 {
@@ -29,6 +30,12 @@ class ArrayConstructorGenerator
 
         foreach ($reflectionClass->getProperties() as $property) {
             $propertyName = $property->getName();
+
+            // Skip properties explicitly excluded from generation.
+            if ([] !== $property->getAttributes(GetSetIgnore::class)) {
+                continue;
+            }
+
             $type = $this->extractor->getType($reflectionClass->getName(), $propertyName);
 
             if (null === $type) {

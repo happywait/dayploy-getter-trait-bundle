@@ -5,6 +5,7 @@ namespace Tbn\GetterTraitBundle\Generator;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Symfony\Component\TypeInfo\Type\CollectionType;
+use Tbn\GetterTraitBundle\Attributes\GetSetIgnore;
 
 class EntityGenerator
 {
@@ -113,6 +114,12 @@ namespace <namespace>;
         foreach ($reflectionClass->getProperties() as $property) {
             $propertyName = $property->getName();
             $this->logger->info('PROPERTY: '.$propertyName);
+
+            // Skip properties explicitly excluded from generation.
+            if ([] !== $property->getAttributes(GetSetIgnore::class)) {
+                continue;
+            }
+
             $type = $this->extractor->getType($reflectionClass->getName(), $propertyName);
 
             // the mixed type gives a null value
